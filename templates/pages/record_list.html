@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ resource.label }} · {{ module.name }} · UMS{% endblock %}
+{% block body_class %}app-page module-dashboard module-theme-{{ module.slug }}{% endblock %}
+{% block content %}
+<div class="app-shell">
+  {% include "partials/dashboard_sidebar.html" %}
+  <div class="sidebar-scrim" data-sidebar-close></div>
+  <main class="app-main">
+    {% include "partials/dashboard_topbar.html" %}
+    <div class="dashboard-content record-content">
+      {% if messages %}<div class="record-messages">{% for message in messages %}<div class="record-message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+      <section class="welcome-row record-welcome">
+        <div>
+          <a class="record-back-link" href="{{ center_url }}"><i class="bi bi-arrow-left"></i> All {{ module.name }} records</a>
+          <h1>{{ resource.label }}</h1>
+          <p>{{ workspace.name }} · {{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }}</p>
+        </div>
+        {% if can_create %}<a class="button button-dark" href="{{ create_url }}"><i class="bi bi-plus-lg"></i> Add record</a>{% endif %}
+      </section>
+      <section class="panel record-table-panel">
+        <form class="record-search" method="get" role="search">
+          <label class="visually-hidden" for="record-query">Search {{ resource.label|lower }}</label>
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input id="record-query" type="search" name="q" value="{{ query }}" placeholder="Search {{ resource.label|lower }}..." {% if not resource.search_fields %}disabled{% endif %}>
+          <button class="button button-light button-small" type="submit" {% if not resource.search_fields %}disabled{% endif %}>Search</button>
+        </form>
+        {% if module.slug == "student" and resource.key in "students attendance marks fees" %}
+          <form class="record-search record-filter-bar" method="get">
+            <input type="hidden" name="q" value="{{ query }}">
+            <select name="department" aria-label="Filter by department">
+              <option value="">All departments</option>
+              {% for department_item in departments %}
+                <option value="{{ department_item.pk }}" {% if department == department_item.pk|stringformat:"s" %}selected{% endif %}>{{ department_item.name }}</option>
+              {% endfor %}
+            </select>
+            <select name="course" aria-label="Filter by course">
+              <option value="">All courses</option>
+              {% for course_item in courses %}
+                <option value="{{ course_item.pk }}" {% if course == course_item.pk|stringformat:"s" %}selected{% endif %}>{{ course_item.name }}</option>
+              {% endfor %}
+            </select>
+            <select name="sort" aria-label="Sort records">
+              <option value="">Default order</option>
+              <option value="created_at" {% if sort == "created_at" %}selected{% endif %}>Oldest first</option>
+              <option value="-created_at" {% if sort == "-created_at" %}selected{% endif %}>Newest first</option>
+            </select>
+            <button class="button button-light button-small" type="submit">Apply</button>
+          </form>
+        {% endif %}
+        {% if records %}
+          <div class="record-table-scroll">
+            <table class="record-table">
+              <thead><tr>{% for column in columns %}<th scope="col">{{ column.label }}</th>{% endfor %}<th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+              <tbody>
+                {% for item in records %}
+                  <tr>
+                    {% for cell in item.cells %}
+                      <td>{% if forloop.first %}<a class="record-primary-link" href="{% url 'module_record_detail' workspace.pk module.slug resource.key item.record.pk %}">{{ cell }}</a>{% else %}{{ cell }}{% endif %}</td>
+                    {% endfor %}
+                    <td class="record-row-actions">
+                      <a href="{% url 'module_record_detail' workspace.pk module.slug resource.key item.record.pk %}" aria-label="View record" title="View"><i class="bi bi-eye"></i></a>
+                      {% if can_edit %}<a href="{% url 'module_record_edit' workspace.pk module.slug resource.key item.record.pk %}" aria-label="Edit record" title="Edit"><i class="bi bi-pencil"></i></a>{% endif %}
+                      {% if can_delete %}<a href="{% url 'module_record_delete' workspace.pk module.slug resource.key item.record.pk %}" aria-label="Delete record" title="Delete"><i class="bi bi-trash3"></i></a>{% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if page_obj.has_other_pages %}
+            <nav class="record-pagination" aria-label="Record pages">
+              {% if page_obj.has_previous %}<a href="?q={{ query|urlencode }}&department={{ department|urlencode }}&course={{ course|urlencode }}&status={{ status|urlencode }}&sort={{ sort|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+              <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+              {% if page_obj.has_next %}<a href="?q={{ query|urlencode }}&department={{ department|urlencode }}&course={{ course|urlencode }}&status={{ status|urlencode }}&sort={{ sort|urlencode }}&page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+            </nav>
+          {% endif %}
+        {% else %}
+          <div class="record-empty">
+            <i class="bi bi-inbox" aria-hidden="true"></i>
+            <h2>{% if query %}No matching records{% else %}No {{ resource.label|lower }} yet{% endif %}</h2>
+            <p>{% if query %}Try a different search term.{% elif can_create %}Add a record to start managing this workspace.{% else %}Records will appear here when added by an authorized manager.{% endif %}</p>
+            {% if can_create and not query %}<a class="button button-dark button-small" href="{{ create_url }}"><i class="bi bi-plus-lg"></i> Add a record</a>{% endif %}
+          </div>
+        {% endif %}
+        {% if not can_edit %}<p class="record-readonly-note"><i class="bi bi-lock"></i> Read-only access</p>{% endif %}
+      </section>
+      <footer class="dashboard-footer"><span>© {% now "Y" %} UMS</span><span>{{ workspace.name }}</span><span>{{ resource.label }}</span></footer>
+    </div>
+  </main>
+</div>
+{% endblock %}

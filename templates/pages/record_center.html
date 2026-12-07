@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ module.name }} records · UMS{% endblock %}
+{% block body_class %}app-page module-dashboard module-theme-{{ module.slug }}{% endblock %}
+{% block content %}
+<div class="app-shell">
+  {% include "partials/dashboard_sidebar.html" %}
+  <div class="sidebar-scrim" data-sidebar-close></div>
+  <main class="app-main">
+    {% include "partials/dashboard_topbar.html" %}
+    <div class="dashboard-content record-content">
+      {% if messages %}<div class="record-messages">{% for message in messages %}<div class="record-message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+      <section class="welcome-row module-welcome">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> {{ module.name|upper }}</div>
+          <h1>Workspace records</h1>
+          <p>Choose a record type to view or manage data in {{ workspace.name }}.</p>
+        </div>
+        <a class="button button-light" href="{% url 'module_dashboard' workspace.pk module.slug %}"><i class="bi bi-arrow-left"></i> Dashboard</a>
+      </section>
+      {% if resources %}
+        <section class="record-resource-grid" aria-label="Available record types">
+          {% for item in resources %}
+            <article class="panel record-resource-card">
+              <div class="record-resource-icon"><i class="bi bi-collection"></i></div>
+              <div class="record-resource-copy">
+                <h2>{{ item.resource.label }}</h2>
+                <p>{{ item.count }} record{{ item.count|pluralize }} in this workspace</p>
+              </div>
+              <div class="record-resource-actions">
+                <a class="button button-light button-small" href="{{ item.list_url }}">View records <i class="bi bi-arrow-right"></i></a>
+                {% if item.can_create %}<a class="record-add-link" href="{{ item.create_url }}"><i class="bi bi-plus-lg"></i> Add</a>{% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </section>
+      {% else %}
+        <section class="panel record-empty">
+          <i class="bi bi-shield-lock" aria-hidden="true"></i>
+          <h2>No records are available to this account</h2>
+          <p>Ask a workspace administrator to grant the appropriate read permission.</p>
+        </section>
+      {% endif %}
+      <footer class="dashboard-footer"><span>© {% now "Y" %} UMS</span><span>{{ workspace.name }}</span><span>Workspace-scoped records</span></footer>
+    </div>
+  </main>
+</div>
+{% endblock %}

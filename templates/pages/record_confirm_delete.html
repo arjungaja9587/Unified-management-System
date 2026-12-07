@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ resource.label }} · UMS{% endblock %}
+{% block body_class %}app-page module-dashboard module-theme-{{ module.slug }}{% endblock %}
+{% block content %}
+<div class="app-shell">
+  {% include "partials/dashboard_sidebar.html" %}
+  <div class="sidebar-scrim" data-sidebar-close></div>
+  <main class="app-main">
+    {% include "partials/dashboard_topbar.html" %}
+    <div class="dashboard-content record-content">
+      <section class="panel record-delete-panel">
+        <span class="record-delete-icon"><i class="bi bi-trash3"></i></span>
+        <h1>Delete this record?</h1>
+        <p>You are about to delete <strong>{{ record }}</strong> from {{ workspace.name }}. This action cannot be undone.</p>
+        {% if has_cascade_children %}<p class="record-delete-warning"><i class="bi bi-exclamation-triangle"></i> Related records may also be deleted. Review linked information before continuing.</p>{% endif %}
+        <div class="record-form-actions">
+          <a class="button button-light" href="{{ list_url }}">Cancel</a>
+          <form method="post">
+            {% csrf_token %}
+            <button class="button button-danger" type="submit"><i class="bi bi-trash3"></i> Confirm delete</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}

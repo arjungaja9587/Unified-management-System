@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{% if creating %}Add{% else %}Edit{% endif %} {{ resource.label }} · UMS{% endblock %}
+{% block body_class %}app-page module-dashboard module-theme-{{ module.slug }}{% endblock %}
+{% block content %}
+<div class="app-shell">
+  {% include "partials/dashboard_sidebar.html" %}
+  <div class="sidebar-scrim" data-sidebar-close></div>
+  <main class="app-main">
+    {% include "partials/dashboard_topbar.html" %}
+    <div class="dashboard-content record-content">
+      <section class="welcome-row record-welcome">
+        <div>
+          <a class="record-back-link" href="{{ list_url }}"><i class="bi bi-arrow-left"></i> Back to {{ resource.label }}</a>
+          <h1>{% if creating %}Add{% else %}Edit{% endif %} {{ resource.label }}</h1>
+          <p>Changes apply only to {{ workspace.name }}.</p>
+        </div>
+      </section>
+      <section class="panel record-form-panel">
+        {% if resource.form_kind == "medical_record" %}<div class="record-privacy-note"><i class="bi bi-shield-lock"></i> Clinical information is restricted to users with medical-record permissions.</div>{% endif %}
+        <form method="post" class="record-form" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="record-form-errors">{{ form.non_field_errors }}</div>{% endif %}
+          <div class="record-form-grid">
+            {% for field in form %}
+              <div class="record-field {% if field.field.widget.input_type == 'checkbox' %}record-checkbox-field{% endif %}">
+                {% if field.field.widget.input_type == "checkbox" %}
+                  <label>{{ field }}<span>{{ field.label }}</span></label>
+                {% else %}
+                  <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark">*</span>{% endif %}</label>
+                  {{ field }}
+                {% endif %}
+                {% if field.help_text %}<small class="record-help">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<small class="record-field-error">{{ error }}</small>{% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+          <div class="record-form-actions">
+            <a class="button button-light" href="{{ list_url }}">Cancel</a>
+            <button class="button button-dark" type="submit"><i class="bi bi-check2"></i> Save record</button>
+          </div>
+        </form>
+      </section>
+      <footer class="dashboard-footer"><span>© {% now "Y" %} UMS</span><span>{{ workspace.name }}</span><span>{{ resource.label }}</span></footer>
+    </div>
+  </main>
+</div>
+{% endblock %}

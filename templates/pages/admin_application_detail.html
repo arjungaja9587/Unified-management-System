@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ application.reference_number }} · UMS{% endblock %}
+{% block body_class %}app-page admin-dashboard-page{% endblock %}
+{% block content %}
+<div class="app-shell">
+  {% include "partials/admin_sidebar.html" %}
+  <main class="app-main">
+    {% include "partials/dashboard_topbar.html" %}
+    <div class="dashboard-content admin-dashboard-content">
+      <section class="welcome-row"><div><div class="eyebrow"><span class="eyebrow-dot"></span> APPLICATION REVIEW</div><h1>{{ application.reference_number }}</h1><p>{{ application.user.get_full_name|default:application.user.username }} · {{ application.requested_role.name }}</p></div><a class="button button-light button-small" href="{% url 'admin_application_center' %}"><i class="bi bi-arrow-left"></i> Applications</a></section>
+      <div class="admin-lower-grid">
+        <section class="panel">
+          <div class="panel-heading"><div><h2>Application details</h2><p>Submitted {{ application.submitted_at|date:"M j, Y H:i" }}</p></div><span class="availability-pill">{{ application.get_status_display }}</span></div>
+          <dl class="record-detail-list">
+            <div><dt>Applicant</dt><dd>{{ application.user.username }}</dd></div><div><dt>Email</dt><dd>{{ application.user.email|default:"—" }}</dd></div>
+            <div><dt>Phone</dt><dd>{{ application.details.phone_number|default:"—" }}</dd></div><div><dt>System</dt><dd>{{ application.module.name }}</dd></div>
+            <div><dt>Role</dt><dd>{{ application.requested_role.name }}</dd></div><div><dt>Department</dt><dd>{{ application.details.department|default:"—" }}</dd></div>
+            <div><dt>Course</dt><dd>{{ application.details.course|default:"—" }}</dd></div><div><dt>Academic year</dt><dd>{{ application.details.academic_year|default:"—" }}</dd></div>
+            <div><dt>Specialization</dt><dd>{{ application.details.specialization|default:"—" }}</dd></div><div><dt>Professional details</dt><dd>{{ application.details.professional_details|default:"—" }}</dd></div>
+          </dl>
+        </section>
+        <section class="panel">
+          <div class="panel-heading"><div><h2>Review action</h2><p>Status changes are audited and notify the applicant.</p></div></div>
+          {% if application.status == "pending_approval" %}
+            <form method="post" class="record-form">{% csrf_token %}<input type="hidden" name="action" value="approve"><button class="button button-dark auth-submit" type="submit">Approve application</button></form>
+            <form method="post" class="record-form" style="margin-top:12px">{% csrf_token %}<input type="hidden" name="action" value="reject"><div class="form-field"><label for="rejection_reason">Rejection reason</label><textarea class="record-control" id="rejection_reason" name="reason" required rows="4"></textarea></div><button class="button button-light auth-submit" type="submit">Reject application</button></form>
+          {% else %}<p class="form-error">{{ application.get_status_display }}{% if application.rejection_reason %}: {{ application.rejection_reason }}{% endif %}</p>{% endif %}
+        </section>
+      </div>
+      <section class="panel admin-history-panel"><div class="panel-heading"><div><h2>Approval history</h2><p>Every recorded decision and reviewer action.</p></div></div>{% for event in history %}<div class="admin-activity-row"><span class="admin-activity-icon"><i class="bi bi-journal-check"></i></span><div><strong>{{ event.get_action_display }}</strong><small>{{ event.actor.username|default:"System" }} · {{ event.reason|default:"No reason provided" }}</small></div><time>{{ event.created_at|date:"M j, Y H:i" }}</time></div>{% empty %}<div class="admin-empty">No approval history yet.</div>{% endfor %}</section>
+    </div>
+  </main>
+</div>
+{% endblock %}

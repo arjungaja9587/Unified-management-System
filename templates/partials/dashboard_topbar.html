@@ -1,0 +1,33 @@
+<header class="topbar">
+  <button class="icon-button sidebar-toggle" type="button" aria-label="Toggle navigation" aria-expanded="true" aria-controls="appSidebar" data-sidebar-toggle><i class="bi bi-list" aria-hidden="true"></i></button>
+  <div class="breadcrumb-line"><span>Workspace</span><i class="bi bi-chevron-right"></i><strong>{% if active_page == "modules" %}Modules{% elif active_page == "records" %}Records{% elif active_page == "notifications" %}Notifications{% elif active_page == "settings" %}Account settings{% elif active_page == "search" %}Search{% elif active_page == "admin" %}Platform administration{% else %}Overview{% endif %}</strong></div>
+  <div class="topbar-actions">
+    <form class="top-search" method="get" action="{% url 'module_search' %}" role="search">
+      <i class="bi bi-search"></i>
+      <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search modules..." aria-label="Search modules">
+      <button class="top-search-submit" type="submit" aria-label="Submit search"><i class="bi bi-arrow-return-left"></i></button>
+    </form>
+    <button class="icon-button theme-toggle" type="button" aria-label="Toggle dark mode" data-theme-toggle><i class="bi bi-moon"></i></button>
+    {% if user.is_authenticated %}
+      <a class="icon-button notification-button" href="{% url 'notifications' %}" aria-label="Notifications" title="Notifications"><i class="bi bi-bell"></i></a>
+      <div class="topbar-divider"></div>
+      <details class="profile-menu">
+        <summary class="profile-button">
+          <span class="profile-avatar">{{ user.username|first|upper }}</span>
+          <span class="profile-label"><strong>{% firstof user.preferred_name user.get_full_name user.username %}</strong><small>Account</small></span>
+          <i class="bi bi-chevron-down"></i>
+        </summary>
+        <div class="profile-dropdown">
+          <a href="{% url 'profile_settings' %}"><i class="bi bi-person-gear"></i> Account settings</a>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit"><i class="bi bi-box-arrow-right"></i> Sign out</button>
+          </form>
+        </div>
+      </details>
+    {% else %}
+      <div class="topbar-divider"></div>
+      <a class="text-button" href="{% url 'login' %}">Sign in</a>
+    {% endif %}
+  </div>
+</header>

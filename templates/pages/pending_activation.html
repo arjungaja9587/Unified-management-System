@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Access request · UMS{% endblock %}
+{% block body_class %}selection-page{% endblock %}
+{% block content %}
+<main class="auth-shell auth-narrow">
+  <header class="auth-header">
+    <a class="brand-lockup" href="{% url 'landing' %}">
+      <span class="brand-mark"><i class="bi bi-grid-1x2-fill"></i></span>
+      <span class="brand-name">UMS<span> workspace</span></span>
+    </a>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button class="text-button" type="submit">Sign out</button>
+    </form>
+  </header>
+  <section class="form-card status-card">
+    <span class="status-card-icon"><i class="bi bi-hourglass-split"></i></span>
+    <div class="eyebrow"><span class="eyebrow-dot"></span> ACCESS REQUEST</div>
+    <h1>Request submitted</h1>
+    <p>Your registration has been submitted successfully. Your account is awaiting administrator approval.</p>
+    {% if application %}
+      <div class="request-status"><span>Reference number</span><strong>{{ application.reference_number }}</strong></div>
+      <div class="request-status"><span>Management system</span><strong>{{ application.module.name }}</strong></div>
+      <div class="request-status"><span>Requested role</span><strong>{{ application.requested_role.name }}</strong></div>
+    {% endif %}
+    <div class="request-status"><span>Current status</span><strong>{{ request.user.get_account_status_display }}</strong></div>
+    <a class="button button-light auth-submit" href="{% url 'authorized_module_selection' %}">View module access <i class="bi bi-arrow-right"></i></a>
+  </section>
+</main>
+{% endblock %}

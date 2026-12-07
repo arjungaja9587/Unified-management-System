@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}UMS — Unified Management System{% endblock %}
+{% block body_class %}marketing-page{% endblock %}
+{% block content %}
+<nav class="site-nav container">
+  <a class="brand-lockup" href="{% url 'landing' %}">
+    <span class="brand-mark"><i class="bi bi-grid-1x2-fill"></i></span>
+    <span class="brand-name">UMS<span> workspace</span></span>
+  </a>
+  <div class="site-nav-links">
+    <a href="#modules">Modules</a>
+    <a href="#about">Why UMS</a>
+  </div>
+  <div class="site-nav-actions">
+    <a class="nav-login" href="{% url 'dashboard_preview' %}">Dashboard preview</a>
+    <a class="button button-dark button-small" href="{% url 'system_selection' %}">Explore workspace <i class="bi bi-arrow-up-right"></i></a>
+  </div>
+</nav>
+<main>
+  <section class="hero-section container">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> ONE PLACE FOR THE WORK THAT MATTERS</div>
+      <h1>Bring your whole<br>operation <span>into focus.</span></h1>
+      <p class="hero-description">A thoughtful workspace for managing people, processes, and progress — whatever your organization looks like.</p>
+      <div class="hero-actions">
+        <a class="button button-dark" href="{% url 'system_selection' %}">Explore the workspace <i class="bi bi-arrow-right"></i></a>
+        <a class="button button-light" href="#modules"><i class="bi bi-grid"></i> Discover modules</a>
+      </div>
+      <div class="hero-note"><i class="bi bi-check2-circle"></i> Free to use <span></span> No subscriptions or access fees</div>
+    </div>
+    <div class="hero-visual" aria-label="Preview of the unified dashboard">
+      <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+      <div class="floating-chip chip-top"><span class="chip-spark"><i class="bi bi-stars"></i></span> Everything, connected</div>
+      <div class="preview-window">
+        <div class="preview-sidebar">
+          <div class="preview-brand"><span class="brand-mark"><i class="bi bi-grid-1x2-fill"></i></span><i class="bi bi-three-dots"></i></div>
+          <div class="preview-workspace"><span>U</span><div><b>UMS workspace</b><small>Workspace overview</small></div></div>
+          <div class="preview-nav active"><i class="bi bi-columns-gap"></i> Dashboard</div>
+          <div class="preview-nav"><i class="bi bi-grid"></i> Your modules</div>
+          <div class="preview-nav"><i class="bi bi-people"></i> People</div>
+          <div class="preview-nav"><i class="bi bi-bar-chart-line"></i> Reports</div>
+          <div class="preview-nav"><i class="bi bi-gear"></i> Settings</div>
+          <div class="preview-side-foot"><span>U</span> Workspace overview</div>
+        </div>
+        <div class="preview-main">
+          <div class="preview-top"><span>Workspace&nbsp; / &nbsp;<b>Overview</b></span><div><i class="bi bi-search"></i><i class="bi bi-bell"></i><span>JD</span></div></div>
+          <div class="preview-heading"><div><small>YOUR WORKSPACE</small><h3>Welcome to UMS</h3><p>Explore the management modules.</p></div></div>
+          <div class="preview-stat-grid">
+            <div class="preview-stat"><span>AVAILABLE MODULES</span><strong>05 <i class="bi bi-grid"></i></strong><small>Ready to explore</small></div>
+            <div class="preview-stat"><span>WORKSPACES</span><strong>00 <i class="bi bi-layers"></i></strong><small>No workspace connected</small></div>
+          </div>
+          <div class="preview-chart">
+            <div><b>Workspace activity</b><span>No records yet</span></div>
+            <p class="preview-empty-state">Activity will appear when workspace records are added.</p>
+          </div>
+        </div>
+      </div>
+      <div class="floating-chip chip-bottom"><span class="chip-module"><i class="bi bi-mortarboard"></i></span> 5 focused modules</div>
+    </div>
+  </section>
+  <section class="trust-strip container" id="about">
+    <span>BUILT FOR THE WAY YOU WORK</span>
+    <div><i class="bi bi-mortarboard"></i> Education</div><div><i class="bi bi-heart-pulse"></i> Healthcare</div><div><i class="bi bi-box-seam"></i> Operations</div><div><i class="bi bi-briefcase"></i> Business</div>
+  </section>
+  <section class="modules-section container" id="modules">
+    <div class="section-heading">
+      <div><div class="eyebrow"><span class="eyebrow-dot"></span> ONE PLATFORM, YOUR WAY</div><h2>Room for every part<br>of your work.</h2></div>
+      <p>Choose the workspace that fits your work today. Your tools stay organized, your experience stays simple.</p>
+    </div>
+    <div class="module-card-grid">
+      {% for module in modules %}
+      <a class="module-card" href="{% url 'module_workspace' module.slug %}">
+        <span class="module-icon {{ module.color }}"><i class="bi {{ module.icon }}"></i></span>
+        <span class="module-card-arrow"><i class="bi bi-arrow-up-right"></i></span>
+        <h3>{{ module.name }}</h3><p>{{ module.description }}</p>
+        <span class="module-card-link">Explore module <i class="bi bi-arrow-right"></i></span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="closing-cta container">
+    <div><span class="eyebrow"><span class="eyebrow-dot"></span> A CLEARER WAY FORWARD</span><h2>Good work deserves<br>a little more <em>space.</em></h2></div>
+    <a class="button button-white" href="{% url 'dashboard_preview' %}">Take a look inside <i class="bi bi-arrow-right"></i></a>
+  </section>
+</main>
+<footer class="site-footer container"><a class="brand-lockup" href="{% url 'landing' %}"><span class="brand-mark"><i class="bi bi-grid-1x2-fill"></i></span><span class="brand-name">UMS<span> workspace</span></span></a><span>One workspace. More possibilities.</span><span>© {% now "Y" %} Unified Management System · Free to use</span></footer>
+{% endblock %}

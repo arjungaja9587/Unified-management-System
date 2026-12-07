@@ -1,0 +1,25 @@
+<aside class="sidebar admin-sidebar" id="appSidebar">
+  <a class="brand-lockup" href="{% url 'admin_dashboard' %}" title="Platform administration">
+    <span class="brand-mark"><i class="bi bi-shield-lock-fill"></i></span>
+    <span class="brand-name">UMS<span> admin</span></span>
+  </a>
+  <div class="workspace-label">PLATFORM</div>
+  <nav class="side-nav" aria-label="Administration navigation">
+    <span class="nav-caption">OVERVIEW</span>
+    <a class="side-link" href="{% url 'admin_dashboard' %}"><i class="bi bi-speedometer2"></i><span class="side-link-label">Dashboard</span></a>
+    <span class="nav-caption nav-caption-spaced">APPROVALS</span>
+    <a class="side-link" href="{% url 'admin_application_center' %}"><i class="bi bi-person-check"></i><span class="side-link-label">Applications</span></a>
+    <a class="side-link" href="{% url 'admin:module_switcher_approvalhistory_changelist' %}"><i class="bi bi-clock-history"></i><span class="side-link-label">Approval history</span></a>
+    <span class="nav-caption nav-caption-spaced">USER MANAGEMENT</span>
+    <a class="side-link" href="{% url 'admin_user_center' %}"><i class="bi bi-people"></i><span class="side-link-label">All users</span></a>
+    <a class="side-link" href="{% url 'admin:organizations_organization_changelist' %}"><i class="bi bi-buildings"></i><span class="side-link-label">Organizations</span></a>
+    <a class="side-link" href="{% url 'admin:permissions_role_changelist' %}"><i class="bi bi-person-badge"></i><span class="side-link-label">Roles</span></a>
+    <a class="side-link" href="{% url 'admin:permissions_permission_changelist' %}"><i class="bi bi-shield-check"></i><span class="side-link-label">Permissions</span></a>
+    <span class="nav-caption nav-caption-spaced">IDENTIFICATION</span>
+    <a class="side-link" href="{% url 'admin:module_switcher_idconfiguration_changelist' %}"><i class="bi bi-upc-scan"></i><span class="side-link-label">ID configuration</span></a>
+    <a class="side-link" href="{% url 'admin:module_switcher_identifierhistory_changelist' %}"><i class="bi bi-clock-history"></i><span class="side-link-label">ID history</span></a>
+    <span class="nav-caption nav-caption-spaced">MONITORING</span>
+    <a class="side-link" href="{% url 'admin_audit_center' %}"><i class="bi bi-journal-text"></i><span class="side-link-label">Audit logs</span></a>
+  </nav>
+</aside>
+<div class="sidebar-scrim" data-sidebar-close></div>

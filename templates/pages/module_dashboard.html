@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ module.name }} · UMS{% endblock %}
+{% block body_class %}app-page module-dashboard module-theme-{{ module.slug }}{% endblock %}
+{% block content %}
+<div class="app-shell">
+  {% include "partials/dashboard_sidebar.html" %}
+  <div class="sidebar-scrim" data-sidebar-close></div>
+  <main class="app-main">
+    {% include "partials/dashboard_topbar.html" %}
+    <div class="dashboard-content module-dashboard-content">
+      <div class="preview-banner"><i class="bi bi-info-circle"></i><span><strong>{{ workspace.name }}</strong> · {{ module.name }} access is active.</span></div>
+      <section class="welcome-row module-welcome">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> {{ module.name|upper }}</div>
+          <h1><i class="bi {{ module.icon }} module-heading-icon"></i> {{ module.name }}</h1>
+          <p>{{ module.description }}</p>
+        </div>
+        {% if role_name %}
+          <span class="availability-pill"><i class="bi bi-person-badge"></i> {{ role_name }} · Level {{ role_level }}</span>
+        {% else %}
+          <span class="availability-pill"><i class="bi bi-shield-lock"></i> Assigned access</span>
+        {% endif %}
+      </section>
+      <section class="stats-grid" aria-label="{{ module.name }} overview">
+        {% if module.slug == "student" and student_stats %}
+        <article class="stat-card module-stat-card"><div class="stat-card-top"><span>Students</span><span class="stat-icon violet"><i class="bi bi-mortarboard"></i></span></div><div class="stat-value">{{ student_stats.students }}</div><div class="stat-foot"><span class="stat-muted">In this workspace</span></div></article>
+        <article class="stat-card module-stat-card"><div class="stat-card-top"><span>Courses</span><span class="stat-icon blue"><i class="bi bi-journal-text"></i></span></div><div class="stat-value">{{ student_stats.subjects }}</div><div class="stat-foot"><span class="stat-muted">Active courses</span></div></article>
+        <article class="stat-card module-stat-card"><div class="stat-card-top"><span>Attendance</span><span class="stat-icon green"><i class="bi bi-calendar-check"></i></span></div><div class="stat-value">{{ student_stats.attendance }}%</div><div class="stat-foot"><span class="stat-muted">Attendance rate</span></div></article>
+        <article class="stat-card module-stat-card"><div class="stat-card-top"><span>Pending fees</span><span class="stat-icon orange"><i class="bi bi-cash-stack"></i></span></div><div class="stat-value">{{ student_stats.pending_fees }}</div><div class="stat-foot"><span class="stat-muted">Due or partially paid</span></div></article>
+        {% else %}
+        <article class="stat-card module-stat-card"><div class="stat-card-top"><span>Workspace</span><span class="stat-icon violet"><i class="bi bi-layers"></i></span></div><div class="stat-value">{{ workspace.name }}</div><div class="stat-foot"><span class="stat-muted">Active workspace</span></div></article>
+        <article class="stat-card module-stat-card"><div class="stat-card-top"><span>System</span><span class="stat-icon blue"><i class="bi {{ module.icon }}"></i></span></div><div class="stat-value">{{ module.name }}</div><div class="stat-foot"><span class="stat-muted">Access authorized</span></div></article>
+        {% endif %}
+      </section>
+      {% if module.slug == "student" and student_stats %}
+      <section class="panel" aria-label="Student examination activity">
+        <div class="panel-heading"><div><h2>Examination activity</h2><p>Marks recorded across the most recent months</p></div></div>
+        <canvas id="studentMarksChart" height="110"></canvas>
+      </section>
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+      <script>
+        new Chart(document.getElementById("studentMarksChart"), {
+          type: "bar",
+          data: {
+            labels: {{ student_chart_labels|safe }},
+            datasets: [{
+              label: "Marks records",
+              data: {{ student_chart_values|safe }},
+              backgroundColor: "#6d5ce7",
+              borderRadius: 6
+            }]
+          },
+          options: {responsive: true, plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}
+        });
+      </script>
+      {% endif %}
+      <section class="panel module-empty-panel">
+        <div class="module-empty-copy">
+          <span class="module-icon {{ module.color }}"><i class="bi {{ module.icon }}"></i></span>
+          <h2>Manage your {{ module.name|lower }} records.</h2>
+          <p>Open your workspace records to view and manage data you are authorized to access. Records remain scoped to this workspace.</p>
+          <a class="button button-dark module-record-action" href="{% url 'module_record_center' workspace.pk module.slug %}"><i class="bi bi-collection"></i> Open records</a>
+        </div>
+        <div class="module-art module-art-{{ module.slug }}" aria-hidden="true">
+          {% if module.slug == "student" %}
+            <span class="art-orbit art-orbit-back"></span>
+            <span class="art-orbit art-orbit-front"></span>
+            <span class="art-icon art-student-cap"><i class="bi bi-mortarboard-fill"></i></span>
+            <span class="art-icon art-student-book"><i class="bi bi-book-half"></i></span>
+          {% elif module.slug == "employee" %}
+            <div class="profile-stack">
+              <span class="profile-tile profile-tile-back"><i class="bi bi-person-fill"></i></span>
+              <span class="profile-tile profile-tile-middle"><i class="bi bi-person-fill"></i></span>
+              <span class="profile-tile profile-tile-front"><i class="bi bi-person-fill"></i></span>
+            </div>
+          {% elif module.slug == "inventory" %}
+            <div class="inventory-illustration">
+              <div class="inventory-boxes"><i class="bi bi-box-seam-fill"></i><i class="bi bi-box-seam-fill"></i><i class="bi bi-box-seam-fill"></i></div>
+              <div class="stock-bars"><span></span><span></span><span></span></div>
+            </div>
+          {% elif module.slug == "hospital" %}
+            <span class="medical-ring medical-ring-outer"></span>
+            <span class="medical-ring medical-ring-inner"></span>
+            <span class="art-icon medical-icon"><i class="bi bi-heart-pulse-fill"></i></span>
+          {% elif module.slug == "business" %}
+            <div class="business-illustration">
+              <div class="business-bars"><span></span><span></span><span></span><span></span><span></span></div>
+              <i class="bi bi-graph-up-arrow business-trend"></i>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+      <footer class="dashboard-footer"><span>© {% now "Y" %} UMS</span><span>{{ workspace.name }}</span><span>{{ module.name }}</span></footer>
+    </div>
+  </main>
+</div>
+{% endblock %}

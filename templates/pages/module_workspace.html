@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ module.name }} · UMS{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block content %}
+<div class="app-shell">
+  {% include "partials/dashboard_sidebar.html" %}
+  <div class="sidebar-scrim" data-sidebar-close></div>
+  <main class="app-main">
+    {% include "partials/dashboard_topbar.html" %}
+    <div class="dashboard-content module-detail-content">
+      <div class="preview-banner"><i class="bi bi-info-circle"></i><span><strong>Workspace access</strong> — records are available only to users authorized for this module.</span></div>
+      <section class="welcome-row module-welcome">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> MANAGEMENT MODULE</div>
+          <h1>{{ module.name }}</h1>
+          <p>{{ module.description }}</p>
+        </div>
+        <a class="button button-light" href="{% url 'module_selection' %}"><i class="bi bi-arrow-left"></i> All modules</a>
+      </section>
+      <section class="panel module-detail-panel">
+        <span class="module-icon {{ module.color }}"><i class="bi {{ module.icon }}"></i></span>
+        <h2>{{ module.name }}</h2>
+        <p>{{ module.description }} Access and records are managed within your workspace.</p>
+        {% if user.is_authenticated %}
+          {% if user.is_superuser %}
+            <a class="button button-dark" href="{% url 'admin_dashboard' %}">Open platform administration <i class="bi bi-arrow-right"></i></a>
+          {% else %}
+            <a class="button button-dark" href="{% url 'authorized_module_selection' %}">Check access or request activation <i class="bi bi-arrow-right"></i></a>
+          {% endif %}
+        {% else %}
+          <a class="button button-dark" href="{% url 'login' %}?next={{ request.path|urlencode }}">Sign in to check access <i class="bi bi-arrow-right"></i></a>
+        {% endif %}
+      </section>
+      <footer class="dashboard-footer"><span>© {% now "Y" %} UMS</span><span>Module catalog</span></footer>
+    </div>
+  </main>
+</div>
+{% endblock %}

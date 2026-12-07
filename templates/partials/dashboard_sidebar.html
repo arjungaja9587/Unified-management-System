@@ -1,0 +1,33 @@
+<aside class="sidebar" id="appSidebar">
+  <a class="brand-lockup" href="{% url 'landing' %}" title="UMS home" aria-label="UMS home">
+    <span class="brand-mark"><i class="bi bi-grid-1x2-fill"></i></span>
+    <span class="brand-name">UMS<span> workspace</span></span>
+  </a>
+  <div class="workspace-label">WORKSPACE</div>
+  <div class="workspace-switcher" title="{% if workspace %}{{ workspace.name }}{% else %}UMS workspace{% endif %}">
+    <span class="workspace-avatar">{% if workspace %}{{ workspace.name|first|upper }}{% else %}U{% endif %}</span>
+    <span class="workspace-copy"><strong>{% if workspace %}{{ workspace.name }}{% else %}UMS workspace{% endif %}</strong><small>{% if module %}{{ module.name }}{% else %}Workspace overview{% endif %}</small></span>
+  </div>
+  <nav class="side-nav" aria-label="Main navigation">
+    <span class="nav-caption">OVERVIEW</span>
+    <a class="side-link {% if active_page == 'overview' %}active{% endif %}" href="{% url 'dashboard' %}" title="Dashboard" aria-label="Dashboard"><i class="bi bi-columns-gap" aria-hidden="true"></i><span class="side-link-label">Dashboard</span></a>
+    {% if user.is_superuser %}
+      <a class="side-link {% if active_page == 'admin' %}active{% endif %}" href="{% url 'admin_dashboard' %}" title="Super Admin dashboard" aria-label="Super Admin dashboard"><i class="bi bi-shield-lock" aria-hidden="true"></i><span class="side-link-label">Super Admin</span></a>
+    {% elif module and workspace and workspace.pk %}
+      <a class="side-link {% if active_page == 'modules' %}active{% endif %}" href="{% url 'module_dashboard' workspace.pk module.slug %}" title="My management system" aria-label="My management system"><i class="bi bi-grid" aria-hidden="true"></i><span class="side-link-label">My system</span></a>
+    {% endif %}
+    {% if user.is_authenticated %}<a class="side-link {% if active_page == 'notifications' %}active{% endif %}" href="{% url 'notifications' %}" title="Notifications" aria-label="Notifications"><i class="bi bi-bell" aria-hidden="true"></i><span class="side-link-label">Notifications</span></a>{% endif %}
+    {% if module.slug and workspace and workspace.pk %}<a class="side-link {% if active_page == 'records' %}active{% endif %}" href="{% url 'module_record_center' workspace.pk module.slug %}" title="Manage records" aria-label="Manage records"><i class="bi bi-collection" aria-hidden="true"></i><span class="side-link-label">Manage records</span></a>{% endif %}
+    <span class="nav-caption nav-caption-spaced">WORKSPACE TOOLS</span>
+    <a class="side-link {% if active_page == 'settings' %}active{% endif %}" href="{% url 'profile_settings' %}" title="Account settings" aria-label="Account settings"><i class="bi bi-gear" aria-hidden="true"></i><span class="side-link-label">Account settings</span></a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="help-card">
+      <div class="help-icon"><i class="bi bi-stars"></i></div>
+      <strong>A little more clarity.</strong>
+      <p>One workspace for your day-to-day operations.</p>
+      <a href="{% url 'module_selection' %}">Explore modules <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <a class="side-link" href="{% url 'landing' %}" title="Back to home" aria-label="Back to home"><i class="bi bi-box-arrow-left" aria-hidden="true"></i><span class="side-link-label">Back to home</span></a>
+  </div>
+</aside>

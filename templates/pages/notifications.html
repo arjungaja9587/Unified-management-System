@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Notifications · UMS{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block content %}
+<div class="app-shell">
+  {% include "partials/dashboard_sidebar.html" %}
+  <div class="sidebar-scrim" data-sidebar-close></div>
+  <main class="app-main">
+    {% include "partials/dashboard_topbar.html" %}
+    <div class="dashboard-content">
+      <section class="welcome-row">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> WORKSPACE UPDATES</div>
+          <h1>Notifications</h1>
+          <p>{% if unread_count %}{{ unread_count }} unread update{{ unread_count|pluralize }}.{% else %}You’re up to date.{% endif %}</p>
+        </div>
+        {% if unread_count %}
+          <form method="post">{% csrf_token %}<input type="hidden" name="mark_all" value="1"><button class="button button-light button-small" type="submit">Mark all as read</button></form>
+        {% endif %}
+      </section>
+      <form class="record-toolbar" method="get">
+        <select class="record-control" name="category"><option value="">All categories</option>{% for value,label in categories %}<option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <label><input type="checkbox" name="unread" value="1" {% if unread_only %}checked{% endif %}> Unread only</label>
+        <button class="button button-dark button-small" type="submit">Filter</button>
+      </form>
+      <section class="notification-list" aria-label="Your notifications">
+        {% for notification in notifications %}
+          <article class="panel notification-card {% if not notification.read_at %}unread{% endif %}">
+            <div class="notification-copy">
+              <div class="notification-meta">
+                <span>{{ notification.get_category_display }}</span>
+                <time datetime="{{ notification.created_at|date:'c' }}">{{ notification.created_at|date:"M j, Y · g:i A" }}</time>
+              </div>
+              <h2>{{ notification.title }}</h2>
+              <p>{{ notification.message }}</p>
+              <small>{{ notification.workspace.name }}</small>
+            </div>
+            {% if not notification.read_at %}
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="notification_id" value="{{ notification.pk }}">
+                <button class="button button-light button-small" type="submit">Mark as read</button>
+              </form>
+            {% else %}
+              <span class="read-indicator"><i class="bi bi-check2"></i> Read</span>
+            {% endif %}
+          </article>
+        {% empty %}
+          <div class="panel search-empty-state">
+            <i class="bi bi-bell"></i>
+            <strong>No notifications</strong>
+            <span>Updates for your authorized workspaces will appear here.</span>
+          </div>
+        {% endfor %}
+      </section>
+      <footer class="dashboard-footer"><span>© {% now "Y" %} UMS</span><span>Notifications are limited to your authorized workspaces.</span></footer>
+    </div>
+  </main>
+</div>
+{% endblock %}

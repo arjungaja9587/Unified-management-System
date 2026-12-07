@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Audit logs · UMS{% endblock %}
+{% block body_class %}app-page admin-dashboard-page{% endblock %}
+{% block content %}
+<div class="app-shell">
+  {% include "partials/admin_sidebar.html" %}
+  <main class="app-main">
+    {% include "partials/dashboard_topbar.html" %}
+    <div class="dashboard-content admin-dashboard-content">
+      <section class="welcome-row">
+        <div><div class="eyebrow"><span class="eyebrow-dot"></span> READ-ONLY MONITORING</div><h1>Audit logs</h1><p>Search append-only administrative and system events.</p></div>
+        <a class="button button-light button-small" href="?q={{ query|urlencode }}&action={{ action|urlencode }}&subject={{ subject|urlencode }}&export=csv"><i class="bi bi-download"></i> Export CSV</a>
+      </section>
+      <form class="record-toolbar" method="get">
+        <div class="record-search"><i class="bi bi-search"></i><input type="search" name="q" value="{{ query }}" placeholder="Search actor, workspace or subject"></div>
+        <select class="record-control" name="action"><option value="">All actions</option>{% for value,label in action_choices %}<option value="{{ value }}" {% if action == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <input class="record-control" name="subject" value="{{ subject }}" placeholder="Subject type">
+        <button class="button button-dark button-small" type="submit">Filter</button>
+      </form>
+      <section class="panel admin-history-panel">
+        <div class="admin-approval-table">
+          <div class="admin-approval-head audit-row"><span>Date</span><span>Workspace</span><span>Actor</span><span>Action</span><span>Subject</span><span>IP</span></div>
+          {% for event in events %}
+            <div class="admin-approval-row audit-row">
+              <time>{{ event.created_at|date:"M j, Y H:i" }}</time>
+              <span>{{ event.workspace.name }}</span>
+              <span>{{ event.actor.username|default:"System" }}</span>
+              <span class="availability-pill">{{ event.get_action_display }}</span>
+              <div><strong>{{ event.subject_type }}</strong><small>{{ event.subject_id|default:"—" }}</small></div>
+              <code>{{ event.ip_address|default:"—" }}</code>
+            </div>
+          {% empty %}<div class="admin-empty">No audit events match the filters.</div>{% endfor %}
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}

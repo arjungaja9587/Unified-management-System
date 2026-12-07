@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}User management · UMS{% endblock %}
+{% block body_class %}app-page admin-dashboard-page{% endblock %}
+{% block content %}
+<div class="app-shell">
+  {% include "partials/admin_sidebar.html" %}
+  <main class="app-main">
+    {% include "partials/dashboard_topbar.html" %}
+    <div class="dashboard-content admin-dashboard-content">
+      <section class="welcome-row"><div><div class="eyebrow"><span class="eyebrow-dot"></span> USER MANAGEMENT</div><h1>Platform users</h1><p>Search accounts and manage suspension or deactivation status.</p></div><a class="button button-light button-small" href="{% url 'admin_dashboard' %}"><i class="bi bi-arrow-left"></i> Dashboard</a></section>
+      <form class="record-toolbar" method="get">
+        <div class="record-search"><i class="bi bi-search"></i><input type="search" name="q" value="{{ query }}" placeholder="Search username or email"></div>
+        <select name="status" class="record-control"><option value="">All statuses</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <select name="module" class="record-control"><option value="">All systems</option>{% for module in modules %}<option value="{{ module.key }}" {% if module_key == module.key %}selected{% endif %}>{{ module.name }}</option>{% endfor %}</select>
+        <button class="button button-dark button-small" type="submit">Filter</button>
+      </form>
+      <section class="panel admin-approval-panel">
+        <div class="admin-approval-table">
+          <div class="admin-approval-head"><span>User</span><span>Email</span><span>Account status</span><span>Reference</span><span>Actions</span></div>
+          {% for account in users %}
+            <div class="admin-approval-row"><div><strong>{{ account.username }}</strong><small>{{ account.get_full_name|default:"No display name" }}</small></div><span>{{ account.email|default:"—" }}</span><span class="availability-pill">{{ account.get_account_status_display }}</span><code>{{ account.application_reference|default:"—" }}</code>
+              <div class="admin-module-actions">
+                {% if account.pk != request.user.pk %}
+                  <form method="post" action="{% url 'admin_set_user_status' account.pk %}">{% csrf_token %}<input type="hidden" name="status" value="suspended"><button class="text-button" type="submit">Suspend</button></form>
+                  <form method="post" action="{% url 'admin_set_user_status' account.pk %}">{% csrf_token %}<input type="hidden" name="status" value="approved"><button class="text-button" type="submit">Reactivate</button></form>
+                  <form method="post" action="{% url 'admin_set_user_status' account.pk %}">{% csrf_token %}<input type="hidden" name="status" value="deactivated"><button class="text-button" type="submit">Deactivate</button></form>
+                {% else %}<small>Current account</small>{% endif %}
+              </div>
+            </div>
+          {% empty %}<div class="admin-empty">No users match the selected filters.</div>{% endfor %}
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}

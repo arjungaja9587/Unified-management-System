@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Account settings · UMS{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block content %}
+<div class="app-shell">
+  {% include "partials/dashboard_sidebar.html" %}
+  <div class="sidebar-scrim" data-sidebar-close></div>
+  <main class="app-main">
+    {% include "partials/dashboard_topbar.html" %}
+    <div class="dashboard-content">
+      <section class="welcome-row">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR ACCOUNT</div>
+          <h1>Account settings</h1>
+          <p>Update your personal contact and display details.</p>
+        </div>
+      </section>
+      {% if messages %}
+        {% for message in messages %}
+          <div class="preview-banner form-message {{ message.tags }}" role="status">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      <form class="panel profile-settings-form" method="post">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="form-error" role="alert">{{ field.errors }}</div>{% endif %}
+          </div>
+        {% endfor %}
+        <button class="button button-dark" type="submit">Save settings <i class="bi bi-check2"></i></button>
+      </form>
+      <footer class="dashboard-footer"><span>© {% now "Y" %} UMS</span><span>Username: {{ user.username }}</span></footer>
+    </div>
+  </main>
+</div>
+{% endblock %}

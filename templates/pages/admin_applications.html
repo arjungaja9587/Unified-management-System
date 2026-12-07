@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Registration applications · UMS{% endblock %}
+{% block body_class %}app-page admin-dashboard-page{% endblock %}
+{% block content %}
+<div class="app-shell">
+  {% include "partials/admin_sidebar.html" %}
+  <main class="app-main">
+    {% include "partials/dashboard_topbar.html" %}
+    <div class="dashboard-content admin-dashboard-content">
+      <section class="welcome-row">
+        <div><div class="eyebrow"><span class="eyebrow-dot"></span> APPROVAL CENTER</div><h1>Registration applications</h1><p>Filter, review and approve or reject account applications.</p></div>
+        <a class="button button-light button-small" href="{% url 'admin_dashboard' %}"><i class="bi bi-arrow-left"></i> Dashboard</a>
+      </section>
+      <form class="record-toolbar" method="get">
+        <div class="record-search"><i class="bi bi-search"></i><input type="search" name="q" value="{{ query }}" placeholder="Search applicant or reference"></div>
+        <select name="status" class="record-control"><option value="">All statuses</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <select name="module" class="record-control"><option value="">All systems</option>{% for module in modules %}<option value="{{ module.key }}" {% if module_key == module.key %}selected{% endif %}>{{ module.name }}</option>{% endfor %}</select>
+        <input class="record-control" name="organization" value="{{ organization }}" placeholder="Organization">
+        <button class="button button-dark button-small" type="submit">Filter</button>
+      </form>
+      <section class="panel admin-approval-panel">
+        <div class="admin-approval-table">
+          <div class="admin-approval-head"><span>Applicant</span><span>System</span><span>Requested role</span><span>Reference</span><span>Status</span><span>Action</span></div>
+          {% for application in applications %}
+            <div class="admin-approval-row admin-application-row">
+              <div><strong>{{ application.user.get_full_name|default:application.user.username }}</strong><small>{{ application.workspace.organization.name|default:"Personal workspace" }}</small></div>
+              <span>{{ application.module.name }}</span><span>{{ application.requested_role.name }}</span><code>{{ application.reference_number }}</code>
+              <span class="availability-pill">{{ application.get_status_display }}</span>
+              <a class="button button-light button-small" href="{% url 'admin_application_detail' application.pk %}">Review</a>
+            </div>
+          {% empty %}<div class="admin-empty">No applications match the selected filters.</div>{% endfor %}
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}

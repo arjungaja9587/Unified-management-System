@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Choose a module · UMS{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block content %}
+<div class="app-shell">
+  {% include "partials/dashboard_sidebar.html" %}
+  <div class="sidebar-scrim" data-sidebar-close></div>
+  <main class="app-main">
+    {% include "partials/dashboard_topbar.html" %}
+    <div class="dashboard-content module-selection-content">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="preview-banner form-message {{ message.tags }}" role="status">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      <section class="welcome-row module-welcome">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> AUTHORIZED SYSTEMS</div>
+          <h1>Choose a management system.</h1>
+          <p>Only modules assigned to your account can be opened.</p>
+        </div>
+      </section>
+      {% if workspaces|length > 1 %}
+        <form class="workspace-choice panel" method="post">
+          {% csrf_token %}
+          <label for="workspace_id">Choose a workspace</label>
+          <select id="workspace_id" name="workspace_id" required>
+            <option value="">Select workspace</option>
+            {% for item in workspaces %}
+              <option value="{{ item.pk }}" {% if workspace.pk == item.pk %}selected{% endif %}>{{ item.name }}</option>
+            {% endfor %}
+          </select>
+          <button class="button button-dark button-small" type="submit">Continue</button>
+        </form>
+      {% elif not workspaces %}
+        <div class="module-note"><i class="bi bi-info-circle"></i><span>No workspace is connected to this account. A personal workspace will be created when you request a system.</span></div>
+      {% endif %}
+      {% if workspace or not workspaces %}
+        <div class="module-selection-grid">
+          {% for module in modules %}
+            <article class="selection-card">
+              <div class="selection-card-top">
+                <span class="module-icon {{ module.color }}"><i class="bi {{ module.icon }}"></i></span>
+                {% if module.slug in authorized_module_keys %}
+                  <span class="availability-pill"><i class="bi bi-check2-circle"></i> Authorized</span>
+                {% elif module.slug in pending_module_keys %}
+                  <span class="availability-pill pending-pill"><i class="bi bi-hourglass-split"></i> Pending approval</span>
+                {% else %}
+                  <span class="availability-pill request-pill"><i class="bi bi-shield-lock"></i> Approval required</span>
+                {% endif %}
+              </div>
+              <h2>{{ module.name }}</h2>
+              <p>{{ module.description }}</p>
+              <div class="selection-card-footer">
+                {% if module.slug in authorized_module_keys and workspace %}
+                  <span><i class="bi bi-shield-check"></i> Ready to open</span>
+                  <a class="button button-light button-small" href="{% url 'module_dashboard' workspace.pk module.slug %}">Open module <i class="bi bi-arrow-right"></i></a>
+                {% elif module.slug in pending_module_keys %}
+                  <span><i class="bi bi-hourglass-split"></i> Waiting for approval</span>
+                {% else %}
+                  <span><i class="bi bi-info-circle"></i> Request access</span>
+                  <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="module_key" value="{{ module.slug }}">
+                    <button class="button button-light button-small" type="submit">Request activation <i class="bi bi-arrow-right"></i></button>
+                  </form>
+                {% endif %}
+              </div>
+            </article>
+          {% empty %}
+            <p class="form-error">No management systems are currently available.</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <footer class="dashboard-footer"><span>© {% now "Y" %} UMS</span><span>Module access is checked on the server.</span></footer>
+    </div>
+  </main>
+</div>
+{% endblock %}

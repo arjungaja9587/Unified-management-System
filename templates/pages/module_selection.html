@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Your modules · UMS{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block content %}
+<div class="app-shell">
+  {% include "partials/dashboard_sidebar.html" %}
+  <div class="sidebar-scrim" data-sidebar-close></div>
+  <main class="app-main">
+    {% include "partials/dashboard_topbar.html" %}
+    <div class="dashboard-content module-selection-content">
+      <div class="preview-banner"><i class="bi bi-info-circle"></i><span><strong>Module catalog</strong> — open a module to view its details and access options.</span></div>
+      <section class="welcome-row module-welcome"><div><div class="eyebrow"><span class="eyebrow-dot"></span> MANAGEMENT MODULES</div><h1>Choose your focus.</h1><p>Five purpose-built modules, collected in one place.</p></div></section>
+      <section class="module-selection-grid">
+        {% for module in modules %}
+        <article class="selection-card">
+          <div class="selection-card-top"><span class="module-icon {{ module.color }}"><i class="bi {{ module.icon }}"></i></span><span class="availability-pill"><i class="bi bi-info-circle"></i> Details</span></div>
+          <h2>{{ module.name }}</h2><p>{{ module.description }}</p>
+          <div class="selection-card-footer"><span><i class="bi bi-info-circle"></i> View module details</span><a href="{% url 'module_workspace' module.slug %}" class="button button-light button-small">Open module <i class="bi bi-arrow-right"></i></a></div>
+        </article>
+        {% endfor %}
+      </section>
+      <div class="module-note"><i class="bi bi-lightbulb"></i><span><strong>Access is workspace-scoped.</strong> Use Switch system to open modules authorized for your workspace or request access.</span></div>
+      <footer class="dashboard-footer"><span>© {% now "Y" %} UMS</span><span>Built for a clearer workday <i class="bi bi-heart-fill"></i></span><span>Preview environment</span></footer>
+    </div>
+  </main>
+</div>
+{% endblock %}

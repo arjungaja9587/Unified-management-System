@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Overview · UMS{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block content %}
+<div class="app-shell">
+  {% include "partials/dashboard_sidebar.html" %}
+  <div class="sidebar-scrim" data-sidebar-close></div>
+  <main class="app-main">
+    {% include "partials/dashboard_topbar.html" %}
+    <div class="dashboard-content">
+      <div class="preview-banner"><i class="bi bi-info-circle"></i><span><strong>Workspace overview</strong> — no workspace records are connected yet.</span><a href="{% url 'module_selection' %}">Browse modules <i class="bi bi-arrow-right"></i></a></div>
+      <section class="welcome-row">
+        <div><div class="eyebrow"><span class="eyebrow-dot"></span> YOUR WORKSPACE, AT A GLANCE</div><h1>Welcome to UMS</h1><p>Explore the management modules to get started.</p></div>
+      </section>
+      <section class="stats-grid" aria-label="Workspace statistics">
+        <article class="stat-card"><div class="stat-card-top"><span>Available modules</span><span class="stat-icon violet"><i class="bi bi-grid"></i></span></div><div class="stat-value">05</div><div class="stat-foot"><span class="stat-muted">Explore the module catalog</span></div></article>
+        <article class="stat-card"><div class="stat-card-top"><span>Workspace members</span><span class="stat-icon blue"><i class="bi bi-people"></i></span></div><div class="stat-value">—</div><div class="stat-foot"><span class="stat-muted">No workspace connected</span></div></article>
+        <article class="stat-card"><div class="stat-card-top"><span>Recent activity</span><span class="stat-icon orange"><i class="bi bi-activity"></i></span></div><div class="stat-value">—</div><div class="stat-foot"><span class="stat-muted">No activity recorded</span></div></article>
+        <article class="stat-card"><div class="stat-card-top"><span>Workspace status</span><span class="stat-icon green"><i class="bi bi-shield-check"></i></span></div><div class="stat-value status-value">Not configured</div><div class="stat-foot"><span class="stat-muted">No records connected yet</span></div></article>
+      </section>
+      <section class="dashboard-main-grid">
+        <article class="panel activity-panel">
+          <div class="panel-heading"><div><h2>Workspace activity</h2><p>Updates from your connected workspace.</p></div></div>
+          <div class="empty-state"><span class="empty-state-icon"><i class="bi bi-activity"></i></span><strong>No activity yet</strong><p>Activity will appear here when workspace records are added.</p></div>
+        </article>
+        <article class="panel modules-panel">
+          <div class="panel-heading"><div><h2>Modules</h2><p>Five areas in the module catalog.</p></div><a class="text-button" href="{% url 'module_selection' %}">View all <i class="bi bi-arrow-right"></i></a></div>
+          <div class="module-list">
+            {% for module in modules %}
+            <a class="module-list-item" href="{% url 'module_workspace' module.slug %}">
+              <span class="module-icon small {{ module.color }}"><i class="bi {{ module.icon }}"></i></span>
+              <span class="module-list-copy"><strong>{{ module.name|slice:":-11" }}</strong><small>View module details</small></span>
+              <i class="bi bi-arrow-up-right module-open"></i>
+            </a>
+            {% endfor %}
+          </div>
+        </article>
+      </section>
+      <section class="dashboard-bottom-grid">
+        <article class="panel updates-panel getting-started-panel"><div class="panel-heading"><div><h2>Getting started</h2><p>Choose an area to explore.</p></div><span class="updates-icon"><i class="bi bi-compass"></i></span></div><div class="update-item"><span class="update-dot purple"></span><div><strong>Browse management modules</strong><p>Review the available modules and their current status.</p><a href="{% url 'module_selection' %}">See all modules <i class="bi bi-arrow-right"></i></a></div></div><div class="update-item"><span class="update-dot green-dot"></span><div><strong>No sample records</strong><p>This dashboard shows no sample users or activity.</p></div></div></article>
+      </section>
+      <footer class="dashboard-footer"><span>© {% now "Y" %} UMS</span><span>Built for a clearer workday <i class="bi bi-heart-fill"></i></span><span>Preview environment</span></footer>
+    </div>
+  </main>
+</div>
+{% endblock %}

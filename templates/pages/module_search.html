@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Module search · UMS{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block content %}
+<div class="app-shell">
+  {% include "partials/dashboard_sidebar.html" %}
+  <div class="sidebar-scrim" data-sidebar-close></div>
+  <main class="app-main">
+    {% include "partials/dashboard_topbar.html" %}
+    <div class="dashboard-content module-selection-content">
+      <section class="welcome-row module-welcome">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> MODULE SEARCH</div>
+          <h1>{% if query %}Search results{% else %}Search modules{% endif %}</h1>
+          <p>{% if query %}Available systems matching “{{ query }}”.{% else %}Enter a system name or description in the search bar.{% endif %}</p>
+        </div>
+      </section>
+      {% if query %}
+        {% if results %}
+          <div class="module-selection-grid">
+            {% for result in results %}
+              <article class="selection-card search-result-card">
+                <span class="module-icon {{ result.color }}"><i class="bi {{ result.icon }}"></i></span>
+                <h2>{{ result.module.name }}</h2>
+                <p>{{ result.module.description }}</p>
+                <a class="button button-light button-small" href="{{ result.url }}">{{ result.action }} <i class="bi bi-arrow-right"></i></a>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="panel search-empty-state" role="status">
+            <i class="bi bi-search"></i>
+            <strong>No modules found</strong>
+            <span>Try a different system name or keyword.</span>
+          </div>
+        {% endif %}
+      {% endif %}
+      <footer class="dashboard-footer"><span>© {% now "Y" %} UMS</span><span>Search covers available management systems.</span></footer>
+    </div>
+  </main>
+</div>
+{% endblock %}

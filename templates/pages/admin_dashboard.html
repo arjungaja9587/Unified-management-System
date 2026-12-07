@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Platform administration · UMS{% endblock %}
+{% block body_class %}app-page admin-dashboard-page{% endblock %}
+{% block content %}
+<div class="app-shell">
+  <aside class="sidebar admin-sidebar" id="appSidebar">
+    <a class="brand-lockup" href="{% url 'admin_dashboard' %}" title="Platform administration" aria-label="Platform administration">
+      <span class="brand-mark"><i class="bi bi-shield-lock-fill"></i></span>
+      <span class="brand-name">UMS<span> admin</span></span>
+    </a>
+    <div class="workspace-label">PLATFORM</div>
+    <div class="workspace-switcher" title="Central administration">
+      <span class="workspace-avatar"><i class="bi bi-shield-check"></i></span>
+      <span class="workspace-copy"><strong>UMS Platform</strong><small>Super Admin</small></span>
+    </div>
+    <nav class="side-nav" aria-label="Administration navigation">
+      <span class="nav-caption">OVERVIEW</span>
+      <a class="side-link active" href="{% url 'admin_dashboard' %}" title="Admin dashboard" aria-label="Admin dashboard"><i class="bi bi-speedometer2" aria-hidden="true"></i><span class="side-link-label">Admin dashboard</span></a>
+      <span class="nav-caption nav-caption-spaced">SYSTEM MANAGEMENT</span>
+      <a class="side-link" href="{{ links.modules }}" title="Management systems" aria-label="Management systems"><i class="bi bi-grid" aria-hidden="true"></i><span class="side-link-label">Management systems</span></a>
+      <a class="side-link" href="{% url 'admin_user_center' %}" title="User accounts" aria-label="User accounts"><i class="bi bi-people" aria-hidden="true"></i><span class="side-link-label">User accounts</span></a>
+      <a class="side-link" href="{{ links.organizations }}" title="Organizations" aria-label="Organizations"><i class="bi bi-buildings" aria-hidden="true"></i><span class="side-link-label">Organizations</span></a>
+      <a class="side-link" href="{{ links.workspaces }}" title="Workspaces" aria-label="Workspaces"><i class="bi bi-layers" aria-hidden="true"></i><span class="side-link-label">Workspaces</span></a>
+      <a class="side-link" href="{{ links.access }}" title="Module permissions" aria-label="Module permissions"><i class="bi bi-key" aria-hidden="true"></i><span class="side-link-label">Module permissions</span></a>
+      <a class="side-link" href="{{ links.requests }}" title="Access requests" aria-label="Access requests"><i class="bi bi-hourglass-split" aria-hidden="true"></i><span class="side-link-label">Access requests</span>{% if pending_activation_requests %}<span class="nav-count">{{ pending_activation_requests }}</span>{% endif %}</a>
+      <a class="side-link" href="{% url 'admin_application_center' %}" title="Registration approvals" aria-label="Registration approvals"><i class="bi bi-person-check" aria-hidden="true"></i><span class="side-link-label">Registration approvals</span>{% if pending_application_count %}<span class="nav-count">{{ pending_application_count }}</span>{% endif %}</a>
+      <span class="nav-caption nav-caption-spaced">GOVERNANCE</span>
+      <a class="side-link" href="{{ links.roles }}" title="Roles" aria-label="Roles"><i class="bi bi-person-badge" aria-hidden="true"></i><span class="side-link-label">Roles</span></a>
+      <a class="side-link" href="{{ links.permissions }}" title="Permissions" aria-label="Permissions"><i class="bi bi-shield-check" aria-hidden="true"></i><span class="side-link-label">Permissions</span></a>
+      <a class="side-link" href="{{ links.workflows }}" title="Approval workflows" aria-label="Approval workflows"><i class="bi bi-diagram-3" aria-hidden="true"></i><span class="side-link-label">Approval workflows</span></a>
+      <span class="nav-caption nav-caption-spaced">IDENTIFICATION</span>
+      <a class="side-link" href="{{ links.id_configurations }}" title="ID configurations" aria-label="ID configurations"><i class="bi bi-upc-scan" aria-hidden="true"></i><span class="side-link-label">ID configurations</span></a>
+      <a class="side-link" href="{{ links.identifier_history }}" title="ID history" aria-label="ID history"><i class="bi bi-clock-history" aria-hidden="true"></i><span class="side-link-label">ID history</span></a>
+      <a class="side-link" href="{% url 'admin_audit_center' %}" title="Audit logs" aria-label="Audit logs"><i class="bi bi-journal-text" aria-hidden="true"></i><span class="side-link-label">Audit logs</span></a>
+      <a class="side-link" href="{{ links.admin_log }}" title="Admin action history" aria-label="Admin action history"><i class="bi bi-clock-history" aria-hidden="true"></i><span class="side-link-label">Admin action history</span></a>
+    </nav>
+  </aside>
+  <div class="sidebar-scrim" data-sidebar-close></div>
+  <main class="app-main">
+    {% include "partials/dashboard_topbar.html" %}
+    <div class="dashboard-content admin-dashboard-content">
+      <section class="welcome-row">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> CENTRAL ADMINISTRATION</div>
+          <h1>Platform overview</h1>
+          <p>Manage UMS systems, accounts, access, and platform activity.</p>
+        </div>
+        <a class="button button-dark button-small" href="{% url 'admin:index' %}">Open Django admin <i class="bi bi-arrow-up-right"></i></a>
+      </section>
+      <section class="stats-grid admin-stats-grid" aria-label="Platform statistics">
+        <article class="stat-card"><div class="stat-card-top"><span>Registered users</span><span class="stat-icon violet"><i class="bi bi-people"></i></span></div><div class="stat-value">{{ total_users }}</div><div class="stat-foot"><a class="admin-stat-link" href="{{ links.users }}">View user accounts</a></div></article>
+        <article class="stat-card"><div class="stat-card-top"><span>Pending approvals</span><span class="stat-icon orange"><i class="bi bi-hourglass-split"></i></span></div><div class="stat-value">{{ pending_application_count }}</div><div class="stat-foot"><a class="admin-stat-link" href="{{ links.applications }}">Open approval center</a></div></article>
+        <article class="stat-card"><div class="stat-card-top"><span>Approved users</span><span class="stat-icon green"><i class="bi bi-person-check"></i></span></div><div class="stat-value">{{ approved_users }}</div><div class="stat-foot"><span class="stat-muted">{{ active_users }} technically active</span></div></article>
+        <article class="stat-card"><div class="stat-card-top"><span>Rejected applications</span><span class="stat-icon red"><i class="bi bi-person-x"></i></span></div><div class="stat-value">{{ rejected_application_count }}</div><div class="stat-foot"><span class="stat-muted">{{ rejected_users }} rejected accounts</span></div></article>
+        <article class="stat-card"><div class="stat-card-top"><span>Organizations</span><span class="stat-icon blue"><i class="bi bi-buildings"></i></span></div><div class="stat-value">{{ total_organizations }}</div><div class="stat-foot"><span class="stat-muted">{{ active_organizations }} active</span><a class="admin-stat-link" href="{{ links.organizations }}">Manage</a></div></article>
+        <article class="stat-card"><div class="stat-card-top"><span>Workspace records</span><span class="stat-icon orange"><i class="bi bi-database"></i></span></div><div class="stat-value">{{ total_records }}</div><div class="stat-foot"><span class="stat-muted">Across all five systems</span></div></article>
+      </section>
+      <section class="panel admin-approval-panel" id="approval-center">
+        <div class="panel-heading admin-section-heading">
+          <div><h2>Registration approval center</h2><p>Pending applications requiring review and assignment.</p></div>
+          <a class="text-button" href="{% url 'admin_application_center' %}">View all applications <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="admin-approval-table" role="table" aria-label="Pending registration applications">
+          <div class="admin-approval-head" role="row">
+            <span role="columnheader">Applicant</span>
+            <span role="columnheader">System</span>
+            <span role="columnheader">Requested role</span>
+            <span role="columnheader">Reference</span>
+            <span role="columnheader">Action</span>
+          </div>
+          {% for application in pending_applications %}
+            <div class="admin-approval-row" role="row">
+              <div role="cell"><strong>{{ application.user.get_full_name|default:application.user.username }}</strong><small>{{ application.user.email|default:"No email" }}</small></div>
+              <span role="cell"><span class="availability-pill">{{ application.module.name }}</span></span>
+              <span role="cell">{{ application.requested_role.name }}</span>
+              <span role="cell"><code>{{ application.reference_number }}</code></span>
+              <span role="cell"><a class="button button-light button-small" href="{% url 'admin_application_detail' application.pk %}">Review</a></span>
+            </div>
+          {% empty %}
+            <div class="admin-empty">No pending registration applications.</div>
+          {% endfor %}
+        </div>
+      </section>
+      <section class="admin-module-section">
+        <div class="panel-heading admin-section-heading">
+          <div><h2>System usage</h2><p>Active assigned users, records, and audit events by module.</p></div>
+          <a class="text-button" href="{{ links.modules }}">Manage systems <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="admin-module-grid">
+          {% for item in modules %}
+            <article class="panel admin-module-card">
+              <div class="admin-module-heading">
+                <div><h3>{{ item.module.name }}</h3><span class="admin-module-key">{{ item.module.key }}</span></div>
+                <span class="availability-pill {% if not item.module.is_enabled %}request-pill{% endif %}">{% if item.module.is_enabled %}Available{% else %}Disabled{% endif %}</span>
+              </div>
+              <div class="admin-module-metrics">
+                <div><strong>{{ item.active_users }}</strong><span>Users</span></div>
+                <div><strong>{{ item.records }}</strong><span>Records</span></div>
+                <div><strong>{{ item.activity_count }}</strong><span>Audit events</span></div>
+              </div>
+              <div class="usage-track" role="img" aria-label="{{ item.records }} records">
+                <span style="width: {{ item.usage_percent }}%"></span>
+              </div>
+              <div class="admin-module-actions">
+                <a href="{{ item.users_url }}">View assigned users</a>
+                <a href="{{ item.module_admin_url }}">Availability settings</a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+      <section class="admin-lower-grid">
+        <article class="panel admin-list-panel">
+          <div class="panel-heading"><div><h2>Recent registrations</h2><p>Latest accounts created on the platform.</p></div><a class="text-button" href="{{ links.users }}">All users <i class="bi bi-arrow-right"></i></a></div>
+          <div class="admin-activity-list">
+            {% for registered_user in recent_registrations %}
+              <div class="admin-activity-row">
+                <span class="admin-activity-icon"><i class="bi bi-person-plus"></i></span>
+                <div><strong>{{ registered_user.username }}</strong><small>{{ registered_user.email|default:"No email provided" }}</small></div>
+                <time datetime="{{ registered_user.date_joined|date:'c' }}">{{ registered_user.date_joined|date:"M j, Y" }}</time>
+              </div>
+            {% empty %}
+              <div class="admin-empty">No user registrations yet.</div>
+            {% endfor %}
+          </div>
+        </article>
+        <article class="panel admin-list-panel">
+          <div class="panel-heading"><div><h2>Recent audit activity</h2><p>Latest workspace events recorded by UMS.</p></div><a class="text-button" href="{% url 'admin_audit_center' %}">Audit logs <i class="bi bi-arrow-right"></i></a></div>
+          <div class="admin-activity-list">
+            {% for event in recent_activity %}
+              <div class="admin-activity-row">
+                <span class="admin-activity-icon"><i class="bi bi-activity"></i></span>
+                <div><strong>{{ event.get_action_display }} · {{ event.subject_type }}</strong><small>{{ event.actor.username|default:"System" }} · {{ event.workspace.name }}</small></div>
+                <time datetime="{{ event.created_at|date:'c' }}">{{ event.created_at|date:"M j, H:i" }}</time>
+              </div>
+            {% empty %}
+              <div class="admin-empty">No audit activity recorded yet.</div>
+            {% endfor %}
+          </div>
+        </article>
+      </section>
+      <section class="panel admin-history-panel">
+        <div class="panel-heading"><div><h2>Recent admin changes</h2><p>Changes made through the protected Django admin.</p></div><a class="text-button" href="{{ links.admin_log }}">Full admin history <i class="bi bi-arrow-right"></i></a></div>
+        <div class="admin-activity-list">
+          {% for entry in recent_admin_changes %}
+            <div class="admin-activity-row">
+              <span class="admin-activity-icon"><i class="bi bi-clock-history"></i></span>
+              <div><strong>{{ entry.object_repr }}</strong><small>{{ entry.user.username }} · {{ entry.content_type.app_label }}.{{ entry.content_type.model }}</small></div>
+              <time datetime="{{ entry.action_time|date:'c' }}">{{ entry.action_time|date:"M j, H:i" }}</time>
+            </div>
+          {% empty %}
+            <div class="admin-empty">No admin changes recorded yet.</div>
+          {% endfor %}
+        </div>
+      </section>
+      <footer class="dashboard-footer"><span>© {% now "Y" %} UMS</span><span>Super Admin access only</span><span>{{ pending_activation_requests }} pending module request{{ pending_activation_requests|pluralize }}</span></footer>
+    </div>
+  </main>
+</div>
+{% endblock %}

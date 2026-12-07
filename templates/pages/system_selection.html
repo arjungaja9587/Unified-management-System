@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Choose your system · UMS{% endblock %}
+{% block body_class %}selection-page{% endblock %}
+{% block content %}
+<main class="auth-shell">
+  <header class="auth-header">
+    <a class="brand-lockup" href="{% url 'landing' %}">
+      <span class="brand-mark"><i class="bi bi-grid-1x2-fill"></i></span>
+      <span class="brand-name">UMS<span> workspace</span></span>
+    </a>
+    <a class="text-link" href="{% url 'login' %}">Already have an account? <strong>Sign in</strong></a>
+  </header>
+  <section class="auth-intro">
+    <div class="eyebrow"><span class="eyebrow-dot"></span> ONE WORKSPACE, YOUR SYSTEM</div>
+    <h1>What would you like to manage?</h1>
+    <p>Choose a system to request access. An administrator must approve module activation before you can open its workspace.</p>
+  </section>
+  <section class="system-card-grid" aria-label="Available management systems">
+    {% for module in modules %}
+    <a class="system-card module-card-{{ module.slug }}" href="{% url 'register' module.slug %}">
+      <span class="system-card-icon"><i class="bi {{ module.icon }}"></i></span>
+      <span class="system-card-arrow"><i class="bi bi-arrow-up-right"></i></span>
+      <h2>{{ module.name }}</h2>
+      <p>{{ module.description }}</p>
+      <span class="system-card-action">Choose system <i class="bi bi-arrow-right"></i></span>
+    </a>
+    {% empty %}
+    <p class="form-error">No management systems are currently available.</p>
+    {% endfor %}
+  </section>
+  <footer class="auth-footer">
+    <span>Already registered? <a href="{% url 'login' %}">Sign in</a></span>
+    <a href="{% url 'about' %}">About UMS</a>
+  </footer>
+</main>
+{% endblock %}
