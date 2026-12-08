@@ -1,107 +1,279 @@
 # Unified Management System (UMS)
 
-UMS is a free Django management platform. MySQL is the configured application database. The data model is scoped to workspaces, allowing a personal workspace without an organization and organization workspaces with memberships and roles.
+A centralized, web-based management platform developed using **Python, Django, and MySQL**. The Unified Management System brings multiple management operations together into a single application, allowing individuals and organizations to manage their activities through separate, role-based modules.
 
-## Database foundation
+## 🚀 Project Overview
 
-- Custom Django `accounts.User` model; passwords remain handled by Django's authentication hashers.
-- Organizations, workspaces, memberships, scoped roles and permissions.
-- Five seeded management modules and one assigned system per user/workspace. Administrators change assignments through the audited access workflow; old grants remain as revoked history.
-- Module-scoped roles are attached to a workspace access grant. A role can grant permissions only from its assigned system; organization membership roles remain for organization-wide permissions.
-- Workspace-scoped models and querysets for student, employee, inventory, hospital, business, notifications, audit logs, and uploads.
-- Indexed lookup fields, UUID identifiers for domain records, database uniqueness/check constraints, and `DecimalField` values for amounts.
-- Module-scoped access uses `Model.objects.for_user(user)`. Hospital medical-record and prescription querysets require their respective read permission; use the audited access service in `audit.services` for medical record views.
-- Inventory stock changes are recorded with an atomic transaction by `inventory.models.record_stock_movement`.
+The Unified Management System (UMS) is designed to simplify and centralize different management activities. Instead of using separate applications for different departments, users can access the required management system through one unified platform.
 
-The manager method `.for_user(user)` is the supported query path for request-facing data access. Continue applying permission checks in views/services; unrestricted ORM operations such as `.objects.all()` are for trusted administrative/system code only.
+The application supports personal workspaces and organization-based workspaces with role-based permissions and controlled module access.
 
-## Requirements
+## ✨ Key Features
+
+- **User Authentication:** Secure registration, login, and user management.
+- **Organization Management:** Supports personal and organization-based workspaces.
+- **Role-Based Access Control:** Different roles and permissions for different users.
+- **Module Switching:** Access the assigned management module.
+- **Student Management:** Manage student-related academic information.
+- **Employee Management:** Manage employee information and attendance.
+- **Inventory Management:** Manage products, suppliers, purchases, and stock.
+- **Hospital Management:** Manage patients, doctors, appointments, and medical records.
+- **Business Management:** Manage customers, projects, and tasks.
+- **Audit Logging:** Maintain records of important system activities.
+- **Notifications:** Provide system-related notifications.
+- **Reports:** Support management reporting.
+- **MySQL Database:** Persistent database storage.
+
+## 🛠️ Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend programming |
+| Django | Backend web framework |
+| MySQL | Relational database |
+| Django ORM | Database operations |
+| HTML | Web page structure |
+| CSS | Styling |
+| JavaScript | Frontend interactions |
+| MySQL Workbench | Database management |
+| VS Code | Development environment |
+| Git & GitHub | Version control |
+
+## 📂 Project Folder Structure
+
+```text
+Unified-management-System/
+│
+├── .vscode/                 # VS Code configuration
+│
+├── accounts/                # User authentication and accounts
+│
+├── audit/                   # Audit logs and activity tracking
+│
+├── business/                # Business management module
+│
+├── config/                  # Main Django project configuration
+│
+├── core/                    # Core application functionality
+│
+├── employee/                # Employee management module
+│
+├── hospital/                # Hospital management module
+│
+├── inventory/               # Inventory management module
+│
+├── module_switcher/          # Module selection and switching
+│
+├── notifications/            # Notification management
+│
+├── organizations/            # Organization and workspace management
+│
+├── permissions/              # Roles and permission management
+│
+├── reports/                  # Reports and reporting functionality
+│
+├── static/                   # Static files (CSS, JS, images)
+│
+├── student/                  # Student management module
+│
+├── templates/                # Django HTML templates
+│
+├── .env.example              # Environment variable template
+├── .gitignore                # Git ignored files
+├── manage.py                 # Django management script
+├── requirements.txt          # Python dependencies
+└── README.md                 # Project documentation
+```
+
+## 🏗️ System Architecture
+
+The application follows Django's Model-View-Template (MVT) architecture.
+
+1. **Model:** Handles database structure and database operations using Django ORM.
+2. **View:** Handles application logic, authentication, permissions, and requests.
+3. **Template:** Displays the user interface using HTML templates.
+4. **Database:** MySQL stores application data permanently.
+
+### Management Modules
+
+| Module | Description |
+|---|---|
+| Student Management | Student records, courses, departments, attendance, examinations, and marks. |
+| Employee Management | Employee details, designations, attendance, leave requests, and payroll. |
+| Inventory Management | Products, categories, suppliers, purchases, sales, and stock movements. |
+| Hospital Management | Patients, doctors, appointments, medical records, prescriptions, and bills. |
+| Business Management | Customers, projects, and tasks. |
+
+## 🔐 Role-Based Access Control
+
+UMS uses a role-based permission system to control access to application features.
+
+- Platform Super Admin
+- Organization Administrator
+- Module-level Administrator
+- Department-level or operational users
+
+Permissions are checked on the server to ensure users can access only the resources they are authorized to use.
+
+## ⚙️ Installation and Setup
+
+### Prerequisites
 
 - Python 3.12 or newer
-- MySQL 8.0 or a compatible MariaDB server
-- MySQL Workbench (optional GUI for executing SQL and inspecting tables)
-- Python packages in `requirements.txt`
+- MySQL 8.0 or compatible MariaDB
+- MySQL Workbench (optional)
+- Visual Studio Code
+- Git
 
-## Setup on Windows PowerShell
+### 1. Clone the Repository
 
-### 1. Create the MySQL database and application user
+```bash
+git clone https://github.com/arjungaja9587/Unified-management-System.git
+```
 
-In MySQL Workbench, connect as a database administrator, open a SQL tab, replace the sample password, and execute:
+Navigate into the project:
+
+```bash
+cd Unified-management-System
+```
+
+### 2. Create a Virtual Environment
+
+```bash
+py -m venv .venv
+```
+
+Activate it in Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### 3. Install Dependencies
+
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 4. Configure MySQL Database
+
+Open MySQL Workbench and execute:
 
 ```sql
 CREATE DATABASE ums_database
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
 
-CREATE USER 'ums_app'@'127.0.0.1' IDENTIFIED BY 'replace-with-a-strong-local-password';
-GRANT ALL PRIVILEGES ON ums_database.* TO 'ums_app'@'127.0.0.1';
+CREATE USER 'ums_app'@'127.0.0.1'
+IDENTIFIED BY 'your_strong_password';
+
+GRANT ALL PRIVILEGES ON ums_database.*
+TO 'ums_app'@'127.0.0.1';
+
 FLUSH PRIVILEGES;
 ```
 
-Do not use the example password in a real environment. The Django application user only needs access to `ums_database`.
+### 5. Configure Environment Variables
 
-### 2. Create the virtual environment and install dependencies
-
-From the project directory:
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-### 3. Configure the local `.env`
-
-Copy the example and edit it locally; `.env` is ignored by Git:
+Create a local `.env` file from the example:
 
 ```powershell
 Copy-Item .env.example .env
-notepad .env
 ```
 
-Set `DJANGO_SECRET_KEY` to a locally generated random secret and set the MySQL values to match the database user created above. Keep `MYSQL_DATABASE=ums_database`. Do not commit `.env`.
+Update the database credentials and Django secret key in `.env`.
 
-Generate a secret key locally, then copy its output into `DJANGO_SECRET_KEY` in `.env`:
+Keep your `.env` file private. Never upload database passwords or secret keys to GitHub.
 
-```powershell
-python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
-```
+### 6. Apply Database Migrations
 
-### 4. Generate and apply migrations
-
-The custom user migration already exists. Generate migrations for the added database models and apply them:
-
-```powershell
+```bash
 python manage.py makemigrations
 python manage.py migrate
 ```
 
-### 5. Verify the actual MySQL connection
+### 7. Check Database Connection
 
-This command opens Django's configured database connection and reports whether it succeeds:
-
-```powershell
+```bash
 python manage.py check --database default
 ```
 
-The project is configured for MySQL, but a successful connection is not assumed until this command succeeds with your MySQL server and `.env` credentials.
+### 8. Create Superuser
 
-### 6. Create an administrator and run locally
-
-```powershell
+```bash
 python manage.py createsuperuser
+```
+
+### 9. Run the Development Server
+
+```bash
 python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000/>. Django admin is at <http://127.0.0.1:8000/admin/>.
+Open the application:
 
-## MySQL Workbench
+http://127.0.0.1:8000/
 
-After migrations succeed, refresh the `ums_database` schema in Workbench and inspect the generated tables, indexes, foreign keys, and constraints. Django migrations are the schema source of truth; do not make manual table changes that are not represented in migrations.
+Django Admin:
 
-## Access-control behavior
+http://127.0.0.1:8000/admin/
 
-Module access is checked on the server for dashboards and workspace-owned records. Existing organization roles are migrated into system-scoped role templates where their permissions map to a module; module grants are backfilled to a matching role when possible. Platform Super Admin is separate from workspace roles, and legacy global Super Admin permissions do not authorize workspace records. Sensitive hospital permissions must be explicitly granted.
+## 🗄️ Database
 
-Apply migrations only after confirming the configured MySQL server is compatible with the Django version installed from `requirements.txt`. Keep the existing database and `.env` credentials; migrations update the schema and role assignments without deleting user, workspace, or module-grant rows.
+**Database Name:** `ums_database`
+
+The application uses MySQL as its permanent database and Django ORM for database operations.
+
+The database supports:
+
+- User accounts and authentication
+- Organizations and workspaces
+- Roles and permissions
+- Module access assignments
+- Student and employee records
+- Inventory records
+- Hospital records
+- Business records
+- Notifications and audit logs
+
+Django migrations are used to maintain database schema changes.
+
+## 🔄 Application Workflow
+
+1. User registers or logs into the application.
+2. The system authenticates the user.
+3. The application identifies the user's workspace and assigned module.
+4. Role-based permissions are checked.
+5. The user is redirected to the authorized management module.
+6. The user performs operations within the assigned module.
+7. Relevant activities are recorded through the audit system.
+
+## 🎯 Project Objectives
+
+- Build a centralized management platform.
+- Reduce the need for multiple independent management applications.
+- Provide secure user authentication and authorization.
+- Support individual and organization-based workspaces.
+- Simplify management operations through separate modules.
+- Maintain reliable data storage using MySQL.
+
+## 🔮 Future Enhancements
+
+- Advanced analytics and dashboards.
+- Improved reporting and data visualization.
+- Enhanced notification system.
+- Additional management modules.
+- Advanced administrative controls.
+
+## 👨‍💻 Developer
+
+**Arjun G**
+
+MCA Student | Python | Django | MySQL | Software Development
+
+GitHub: https://github.com/arjungaja9587
+
+## 📄 License
+
+This project is currently developed as an academic and software development project.
